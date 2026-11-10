@@ -44,3 +44,9 @@ of this using the `$BLOCK_BUTTON` variable.
 For this feature to work, you need the appropriate patch in dwm as well. See
 [here](https://dwm.suckless.org/patches/statuscmd/).
 Credit for those patches goes to Daniel Bylinka (daniel.bylinka@gmail.com).
+
+# Testing
+
+`make test` builds dwmblocks with the blocks in `test/config.h` and runs the
+unit and integration tests. The root window part of the integration test runs
+when `DISPLAY` is set, for example with `xvfb-run make test`.

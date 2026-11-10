@@ -7,7 +7,8 @@ static const Block blocks[] = {
 	{"",	"[ -z \"$BLOCK_BUTTON\" ] || { echo \"$BLOCK_BUTTON\" > \"$DWMBLOCKS_TEST_DIR/button\"; "
 		"grep SigBlk /proc/self/status > \"$DWMBLOCKS_TEST_DIR/sigblk\"; }; "
 		"cat \"$DWMBLOCKS_TEST_DIR/button\" 2>/dev/null || echo none",	0,	3},
-	{"T:",	"n=$(cat \"$DWMBLOCKS_TEST_DIR/ticks\" 2>/dev/null || echo 0); "
+	{"T:",	"[ -z \"$BLOCK_BUTTON\" ] || echo \"$BLOCK_BUTTON\" > \"$DWMBLOCKS_TEST_DIR/button\"; "
+		"n=$(cat \"$DWMBLOCKS_TEST_DIR/ticks\" 2>/dev/null || echo 0); "
 		"[ \"$n\" -ge 2 ] || n=$((n + 1)); echo \"$n\" > \"$DWMBLOCKS_TEST_DIR/ticks\"; echo \"$n\"",	1,	0},
 };
 

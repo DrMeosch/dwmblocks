@@ -190,6 +190,17 @@ click(pid_t pid, int signal, int button)
 	sigqueue(pid, SIGUSR1, v);
 }
 
+/* Changes the output of the block with signal 2 and refreshes it. Seeing
+ * the refreshed status means dwmblocks handled all lower signals sent
+ * before. */
+static void
+refresh(Proc *p, const char *two, const char *want)
+{
+	writefile("two", two);
+	kill(p->pid, SIGRTMIN + 2);
+	expectline(p, want);
+}
+
 static void
 test_stdout(void)
 {
@@ -202,14 +213,10 @@ test_stdout(void)
 	expectline(&p, "A:one | two | none | T:2");
 
 	/* A signal refreshes its block. */
-	writefile("two", "zwei\n");
-	kill(p.pid, SIGRTMIN + 2);
-	expectline(&p, "A:one | zwei | none | T:2");
+	refresh(&p, "zwei\n", "A:one | zwei | none | T:2");
 
 	/* Empty blocks are left out together with their delimiter. */
-	writefile("two", "");
-	kill(p.pid, SIGRTMIN + 2);
-	expectline(&p, "A:one | none | T:2");
+	refresh(&p, "", "A:one | none | T:2");
 
 	/* A click runs the block command with BLOCK_BUTTON in the signal mask
 	 * dwmblocks started with, then refreshes the block. The output of the
@@ -221,18 +228,28 @@ test_stdout(void)
 	if (strcmp(line, sigblk))
 		fail("click command ran with blocked signals: %s", line);
 
-	/* Clicks and signals no block owns change nothing and do not
-	 * terminate dwmblocks. */
+	/* Clicks no block owns run no command, including clicks without a
+	 * block signal, which would otherwise match the T: block. Pending
+	 * SIGUSR1 signals do not queue, so each click is sent on its own
+	 * and a refresh shows when dwmblocks has handled it. */
 	writefile("button", "untouched\n");
 	click(p.pid, 9, 1);
+	refresh(&p, "drei\n", "A:one | drei | 2 | T:2");
 	click(p.pid, 0, 1);
+	refresh(&p, "vier\n", "A:one | vier | 2 | T:2");
 	kill(p.pid, SIGUSR1);
+	refresh(&p, "fuenf\n", "A:one | fuenf | 2 | T:2");
+
+	/* Signals no block owns change nothing and do not terminate
+	 * dwmblocks. */
 	kill(p.pid, SIGRTMIN);
 	kill(p.pid, SIGRTMIN + 20);
 	kill(p.pid, SIGRTMAX);
-	writefile("two", "drei\n");
-	kill(p.pid, SIGRTMIN + 2);
-	expectline(&p, "A:one | drei | 2 | T:2");
+	refresh(&p, "sechs\n", "A:one | sechs | 2 | T:2");
+
+	/* Click commands run detached, so give a wrongly started one time
+	 * to finish. */
+	sleepms(200);
 	readfile("button", line, sizeof(line));
 	if (strcmp(line, "untouched\n"))
 		fail("a click on an unknown block ran a command: %s", line);
@@ -244,7 +261,7 @@ static void
 test_x(void)
 {
 	char *argv[] = {"dwmblocks", NULL};
-	const char *want = "\x01" "A:one | \x02" "drei | \x03" "untouched | T:2";
+	const char *want = "\x01" "A:one | \x02" "sechs | \x03" "untouched | T:2";
 	char *name = NULL;
 	Display *dpy;
 	long deadline;

@@ -1,3 +1,5 @@
+This is a personal fork of https://github.com/LukeSmithxyz/dwmblocks with its own block configuration in config.h.
+
 # dwmblocks
 
 Modular status bar for dwm written in c.

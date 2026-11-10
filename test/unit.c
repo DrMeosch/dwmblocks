@@ -236,8 +236,12 @@ test_getcmd(void)
 	b.icon = "";
 	getcmd(&b, out);
 	CHECKSTR(out, "abcdefghij");
+	/* Even with SIGPIPE ignored by dwmblocks, as some launchers do, the
+	 * command stops once the read end is closed. */
 	b.command = "while :; do printf 'abcdefghij'; done";
+	void (*pipeaction)(int) = signal(SIGPIPE, SIG_IGN);
 	getcmd(&b, out);
+	signal(SIGPIPE, pipeaction);
 	CHECK(strlen(out) == CMDLENGTH - 1);
 	/* Stderr is not part of the block. */
 	b.command = "echo err >&2; echo out";

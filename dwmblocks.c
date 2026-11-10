@@ -124,11 +124,14 @@ buildstatus(char *dst, size_t size, const Block *b, char out[][CMDLENGTH],
 }
 
 /* Prepares a forked child to run a command like any other program, without
- * the signal mask dwmblocks uses for its signalfd. */
+ * the signal mask dwmblocks uses for its signalfd, and with the default
+ * SIGPIPE action even if dwmblocks was started with SIGPIPE ignored, so
+ * commands writing to a closed pipe end instead of running forever. */
 static void
 childsetup(void)
 {
 	sigprocmask(SIG_SETMASK, &origmask, NULL);
+	signal(SIGPIPE, SIG_DFL);
 }
 
 /* Runs the block command through the shell and stores its formatted output
@@ -205,8 +208,8 @@ writestatus(void)
 	memcpy(statusstr[1], statusstr[0], STATUSLENGTH);
 	statuswritten = 1;
 	if (printstdout) {
-		puts(statusstr[0]);
-		fflush(stdout);
+		if (puts(statusstr[0]) == EOF || fflush(stdout) == EOF)
+			die("failed to write status");
 	} else {
 		XStoreName(dpy, DefaultRootWindow(dpy), statusstr[0]);
 		XFlush(dpy);

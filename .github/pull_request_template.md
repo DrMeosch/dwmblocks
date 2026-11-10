@@ -1,6 +1,6 @@
 ## Summary
 
-<!-- What does this change and whÉ? -->
+<!-- What does this change and why? -->
 
 ## Changelog
 

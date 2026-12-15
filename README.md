@@ -35,6 +35,15 @@ along side my volume shortcuts in dwm to only update it when relevant.
 
 Note that all modules must have different signal numbers.
 
+# diktat
+
+The block with signal 19 shows the state of the
+[diktat](https://github.com/DrMeosch/diktat) dictation tool: one icon while it
+records, another while it transcribes and a short-lived one after an error.
+It reads `$XDG_RUNTIME_DIR/diktat/status` and is empty while diktat is idle.
+diktat writes that file and sends the signal itself on every state change, so
+no manual `pkill` is needed.
+
 # Clickable modules
 
 Like i3blocks, this build allows you to build in additional actions into your

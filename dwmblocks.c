@@ -173,7 +173,8 @@ getcmd(const Block *block, char *output)
 		if (r <= 0)
 			break;
 		n += r;
-		if (memchr(buf + n - r, '\n', r))
+		/* Parenthesized to bypass glibc's C11 _Generic memchr macro under -std=c99 -pedantic. */
+		if ((memchr)(buf + n - r, '\n', r))
 			break;
 	}
 	close(fds[0]);

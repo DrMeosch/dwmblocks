@@ -125,7 +125,8 @@ nextline(Proc *p, char *line, size_t size)
 	ssize_t r;
 	size_t n;
 
-	while (!(nl = memchr(p->buf, '\n', p->len))) {
+	/* Parenthesized to bypass glibc's C11 _Generic memchr macro under -std=c99 -pedantic. */
+	while (!(nl = (memchr)(p->buf, '\n', p->len))) {
 		long left = deadline - nowms();
 		if (left <= 0 || poll(&pfd, 1, left) <= 0)
 			return 0;

@@ -1,10 +1,10 @@
 //Modify this file to change what commands output to your statusbar, and recompile using the make command.
 static const Block blocks[] = {
 	/*Icon*/	/*Command*/		/*Update Interval*/	/*Update Signal*/
+	{"",	"cat \"$XDG_RUNTIME_DIR\"/diktat/status 2>/dev/null",	0,	19},
 	{"",	"sb-kbselect",	0,	30},
 	{"",	"sb-brightness",	0,	29},
 	{"",	"cat /tmp/recordingicon 2>/dev/null",	0,	9},
-	{"",	"cat \"$XDG_RUNTIME_DIR\"/diktat/status 2>/dev/null",	0,	19},
 	/*{"",	"sb-tasks",	10,	26},*/
 	/* {"",	"sb-music",	0,	11}, */
 	/*{"",	"sb-pacpackages",	0,	8},*/

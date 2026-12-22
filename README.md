@@ -41,10 +41,7 @@ The block with signal 19 shows the state of the
 [diktat](https://github.com/DrMeosch/diktat) dictation tool: one icon while it
 records, another while it transcribes and a short-lived one after an error.
 It reads `$XDG_RUNTIME_DIR/diktat/status` and is empty while diktat is idle.
-The block shows the state once diktat ships its status-bar hook, which writes
-the state icon to that file and signals dwmblocks on every change. The hook is
-tracked in [diktat issue #1](https://github.com/DrMeosch/diktat/issues/1); until
-it lands the block stays empty.
+diktat writes the state icon to that file and signals dwmblocks on every change.
 
 # Clickable modules
 
